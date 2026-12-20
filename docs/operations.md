@@ -37,6 +37,19 @@ Antes de publicar uma nova versão do Apps Script:
    `totalRows`;
 4. atualize `VITE_SHEETS_URL` somente no ambiente de execução.
 
+## Painel publicado no Apps Script
+
+O painel que a equipe abre pelo link é servido pelo próprio Apps Script
+(`Index.html`). Lá os dados vêm por `google.script.run.getDashboardData()`, sem
+URL. O `Código.gs` publicado é maior que `google-apps-script/Code.gs` (tem login
+e o relatório do `doPost`): não cole o arquivo do repositório por cima.
+
+1. `npm run build:gas` gera `dist-gas/index.html` (só código, nenhum dado da planilha);
+2. no editor do Apps Script, substitua todo o `Index.html` por esse arquivo e salve;
+3. abra **Implantar → Testar implantações** e confira o painel com os dados reais;
+4. em **Gerenciar implantações**, edite a implantação ativa e publique uma **Nova versão**.
+   Para desfazer, volte a implantação para a versão anterior.
+
 ## Produção estática
 
 ```bash
