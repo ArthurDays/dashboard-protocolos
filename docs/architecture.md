@@ -39,15 +39,19 @@ automático ocorre a cada 15 minutos.
 ### Projeções e interface
 
 [`useKPIs.js`](../src/hooks/useKPIs.js) calcula indicadores e séries derivadas.
-[`chartData.js`](../src/utils/chartData.js) mantém as cinco maiores categorias e
-agrupa o restante em `Outros`.
+[`chartData.js`](../src/utils/chartData.js) mostra até sete categorias e só agrupa
+o restante em `Outros` quando sobram duas ou mais. [`filtering.js`](../src/utils/filtering.js)
+filtra os registros, calcula dias úteis, o período anterior, a série por dia ou
+semana e as possíveis duplicidades, e leva os filtros ao endereço da página.
 
+- `Sidebar`: navegação pelos blocos da página (fixa no computador, gaveta `<dialog>` no celular), bloco atual destacado, contagem de protocolos e fonte dos dados;
 - `FilterBar`: filtros globais;
-- `KPICards`: indicadores;
-- `DonutChart`: canais;
-- `BarChart`: Top 5 tipos;
-- `UnitChart`: volume por unidade;
-- `RecentTable`: busca, ordenação, paginação, detalhe e CSV.
+- `KPICards`: indicadores, com variação sobre o período anterior;
+- `VolumeChart`: entradas por dia ou semana, com o período anterior em cinza;
+- `BreakdownCharts`: rankings de canal, tipo e unidade; clicar numa barra filtra o painel;
+- `Modal`: `<dialog>` nativo dos detalhes (Esc, foco preso e devolvido);
+- `RecentTable`: busca, possíveis duplicidades (mesmo nº de processo ou de e-protocolo em mais de uma linha), ordenação, paginação, detalhe e CSV;
+- `TriageCenter`: demonstração da triagem, no fim da página.
 
 ## Decisões de visualização
 

@@ -39,6 +39,14 @@ test('resume a fila simulada sem mutar protocolos', () => {
   assert.equal(summary.total, 2);
   assert.equal(summary.highPriority, 1);
   assert.equal(summary.averageConfidence, 74);
+  assert.equal(summary.incomplete, 2);
+});
+
+test('aponta só lacunas reais do registro', () => {
+  const complete = createDemoRecommendation({ tipo_documento: 'Ofício', assunto: 'Pedido', numero_processo: '00090-1/2026', unidade: 'SEMAD' });
+  assert.equal(complete.alerts.length, 1); // só o aviso de demonstração
+  const empty = createDemoRecommendation({ tipo_documento: 'Ofício', assunto: '  ', unidade: 'SEMAD' });
+  assert.equal(empty.alerts.length, 3);
 });
 
 // SPECSFY: US-UI-003 FR-UI-003 NFR-UI-001 AC-UI-005

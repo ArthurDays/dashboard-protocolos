@@ -1,5 +1,15 @@
 const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
+export const PRIORITY_LABELS = { LOW: 'Baixa', NORMAL: 'Normal', HIGH: 'Alta', URGENT: 'Urgente' };
+
+// Lacunas reais do registro, que o revisor precisa conferir antes de decidir.
+export function findDataGaps(protocol) {
+  const gaps = [];
+  if (!String(protocol.assunto || '').trim()) gaps.push('Assunto não informado: a sugestão usou só o tipo e a unidade.');
+  if (!protocol.numero_eprotocolo && !protocol.numero_processo) gaps.push('Sem nº de e-protocolo nem de processo.');
+  return gaps;
+}
+
 export function createDemoRecommendation(protocol) {
   const type = normalize(protocol.tipo_documento);
   const subject = normalize(protocol.assunto);
@@ -10,7 +20,7 @@ export function createDemoRecommendation(protocol) {
     suggestedUnit: ombudsman ? 'OUVIDORIA' : protocol.unidade || 'PROTOCOLO',
     confidence: ombudsman || urgent ? 0.86 : 0.62,
     rationale: [ombudsman ? 'Tipo compatível com o fluxo simulado de ouvidoria.' : 'Roteamento baseado na unidade atual.', urgent ? 'Indicador fechado de urgência identificado.' : 'Sem indicador fechado de urgência.'],
-    alerts: ['Demonstração: exige revisão humana e não executa alterações.'],
+    alerts: ['Demonstração: exige revisão humana e não executa alterações.', ...findDataGaps(protocol)],
     decision: 'PENDING', mode: 'DEMO', appliedToProtocol: false,
   };
 }
@@ -27,7 +37,7 @@ export function summarizeTriageQueue(protocols) {
     total: items.length,
     highPriority: items.filter((item) => ['HIGH', 'URGENT'].includes(item.recommendation.priority)).length,
     averageConfidence: items.length ? Math.round((confidence / items.length) * 100) : 0,
-    alerts: items.reduce((total, item) => total + item.recommendation.alerts.length, 0),
+    incomplete: protocols.filter((protocol) => findDataGaps(protocol).length > 0).length,
     items,
   };
 }

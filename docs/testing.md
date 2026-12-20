@@ -45,8 +45,12 @@ devem ser executados no ambiente CI com as dependências disponíveis.
 
 ### Visualizações e listagem
 
-- ranking mantém Top 5;
-- sexto item em diante vira `Outros`;
+- ranking mostra até sete categorias;
+- `Outros` só aparece quando sobram duas ou mais categorias;
+- clicar numa barra filtra o painel e clicar de novo limpa;
+- cada gráfico tem “Ver tabela” com os mesmos valores;
+- um link com filtros no endereço abre o painel já filtrado;
+- Esc fecha os modais e o foco volta ao botão que os abriu;
 - modal lista itens agrupados;
 - tabela permite busca, ordenação e paginação;
 - CSV contém o resultado filtrado.

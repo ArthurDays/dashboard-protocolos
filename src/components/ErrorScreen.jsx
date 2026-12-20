@@ -1,12 +1,13 @@
 import { useDashboard } from '../hooks/useDashboard';
+import Icon from './Icon';
 
 export default function ErrorScreen() {
   const { errorMessage, errorColumn, refresh } = useDashboard();
 
   return (
     <div className="error-screen">
-      <div className="error-icon">🚨</div>
-      <h1 className="error-title">Erro de Estrutura</h1>
+      <div className="error-icon"><Icon name="alert" size={56} /></div>
+      <h1 className="error-title">A planilha mudou de formato</h1>
       <p className="error-message">
         {errorColumn ? (
           <>
@@ -19,7 +20,8 @@ export default function ErrorScreen() {
         )}
       </p>
       <button className="btn btn-primary" onClick={refresh}>
-        🔄 Tentar Novamente
+        <Icon name="refresh" size={16} />
+        Tentar de novo
       </button>
     </div>
   );
