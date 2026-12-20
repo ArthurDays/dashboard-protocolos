@@ -5,6 +5,8 @@
 
 | Gerenciador | Escopo | Pacote | Versão | Finalidade | Fonte |
 | --- | --- | --- | --- | --- | --- |
+| npm | produção | @fontsource-variable/inter | ^5.3.2 | Inter (fonte variável), servida pelo próprio painel; OFL-1.1 | https://github.com/fontsource/font-files |
+| npm | produção | @fontsource-variable/jetbrains-mono | ^5.3.1 | JetBrains Mono (fonte variável), servida pelo próprio painel; OFL-1.1 | https://github.com/fontsource/font-files |
 | npm | produção | chart.js | ^4.5.1 | Simple HTML5 charts using the canvas element. | https://github.com/chartjs/Chart.js |
 | npm | produção | date-fns | ^4.4.0 | Modern JavaScript date utility library | https://github.com/date-fns/date-fns |
 | npm | produção | react | ^19.2.8 | React is a JavaScript library for building user interfaces. | https://github.com/react/react |

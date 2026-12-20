@@ -23,7 +23,8 @@ deploy e observabilidade.
 ## Capacidades principais
 
 O painel carrega JSON consolidado, normaliza registros, calcula KPIs, mantém
-filtros client-side, exibe gráficos Top 5 + Outros, permite detalhamento em
+filtros client-side guardados no endereço, mostra a evolução por dia ou semana
+com o período anterior, rankings que filtram ao clique, possíveis duplicidades, permite detalhamento em
 modal, pagina a tabela, exporta CSV e usa cache em falha de rede. O backend
 também gera recomendações estruturadas de triagem, mantém seu histórico e
 registra aprovação ou rejeição auditável. Na interface, o detalhe do protocolo
