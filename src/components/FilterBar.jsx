@@ -1,10 +1,11 @@
 import { useDashboard } from '../hooks/useDashboard';
 import { useKPIs } from '../hooks/useKPIs';
 import { monthRange } from '../utils/filtering';
+import Icon from './Icon';
 
 export default function FilterBar() {
   const { filters, setFilters, clearFilters, todosProtocolos } = useDashboard();
-  const { mesesDisponiveis, canaisUnicos, tiposUnicos } = useKPIs();
+  const { mesesDisponiveis, canaisUnicos, tiposUnicos, unidadesUnicas } = useKPIs();
 
   function changeMonth(value) {
     if (value === 'Todos') {
@@ -22,7 +23,7 @@ export default function FilterBar() {
     setFilters({ [key]: value, mes: 'Personalizado' });
   }
 
-  const active = filters.mes !== 'Todos' || filters.dateStart || filters.dateEnd || filters.canal || filters.tipoDocumento;
+  const active = filters.mes !== 'Todos' || filters.dateStart || filters.dateEnd || filters.canal || filters.tipoDocumento || filters.unidade;
   return (
     <div className="filter-bar">
       <div className="filter-bar-inner">
@@ -61,7 +62,15 @@ export default function FilterBar() {
             {tiposUnicos.map((type) => <option key={type} value={type}>{type}</option>)}
           </select>
         </div>
-        {active && <div className="filter-actions"><button className="btn btn-ghost" onClick={clearFilters}>✕ Limpar Filtros</button></div>}
+        <div className="filter-divider" />
+        <div className="form-control">
+          <label className="form-label" htmlFor="filter-unidade">Unidade</label>
+          <select id="filter-unidade" className="form-select" value={filters.unidade || ''} onChange={(e) => setFilters({ unidade: e.target.value })}>
+            <option value="">Todas</option>
+            {unidadesUnicas.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+          </select>
+        </div>
+        {active && <div className="filter-actions"><button className="btn btn-ghost" type="button" onClick={clearFilters}><Icon name="close" size={14} />Limpar filtros</button></div>}
       </div>
     </div>
   );
