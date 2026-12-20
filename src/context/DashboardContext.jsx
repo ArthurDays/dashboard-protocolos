@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { fetchSheetData } from '../services/sheetsService';
-import { filterProtocols } from '../utils/filtering';
+import { EMPTY_FILTERS, filterProtocols, filtersFromSearch, filtersToSearch } from '../utils/filtering';
 import { DashboardContext } from './dashboardContextValue';
 
 const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
@@ -8,7 +8,7 @@ const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
 const initialState = {
   todosProtocolos: [],
   protocolosFiltrados: [],
-  filters: { mes: 'Todos', dateStart: '', dateEnd: '', canal: '', tipoDocumento: '' },
+  filters: EMPTY_FILTERS,
   status: 'loading',
   errorMessage: null,
   errorType: null,
@@ -42,8 +42,7 @@ function reducer(state, action) {
       return { ...state, filters, protocolosFiltrados: filterProtocols(state.todosProtocolos, filters) };
     }
     case 'CLEAR_FILTERS': {
-      const filters = { mes: 'Todos', dateStart: '', dateEnd: '', canal: '', tipoDocumento: '' };
-      return { ...state, filters, protocolosFiltrados: state.todosProtocolos };
+      return { ...state, filters: EMPTY_FILTERS, protocolosFiltrados: state.todosProtocolos };
     }
     default:
       return state;
@@ -51,7 +50,13 @@ function reducer(state, action) {
 }
 
 export function DashboardProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  // Os filtros começam pelo endereço da página, para um link filtrado abrir igual para quem recebe.
+  const [state, dispatch] = useReducer(reducer, initialState, (base) => ({ ...base, filters: filtersFromSearch(window.location.search) }));
+
+  useEffect(() => {
+    const search = filtersToSearch(state.filters);
+    if (search !== window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${search}`);
+  }, [state.filters]);
 
   const refresh = useCallback(async () => {
     dispatch({ type: 'FETCH_START' });
