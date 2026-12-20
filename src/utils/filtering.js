@@ -117,28 +117,24 @@ export function buildVolumeSeries(current, previous, startKey, endKey) {
   return { labels, current: count(current, startKey), previous: count(previous, prevStart), step };
 }
 
-const normalizeName = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+// Só conta número de verdade (3+ dígitos): "---", "S/N" e vazio não juntam linhas.
+const numberKey = (value) => { const key = String(value || '').replace(/\s+/g, '').toUpperCase(); return /\d{3,}/.test(key) ? key : ''; };
 
 // Mesmo interessado e mesmo tipo de documento com até `windowDays` dias de diferença.
-export function findPossibleDuplicates(records, windowDays = 7) {
+// Mesmo nº de processo ou de e-protocolo em mais de uma linha. Na planilha real, "mesmo interessado e tipo"
+// marcava 80% dos registros (os mesmos órgãos mandam ofícios toda semana); o número repetido marca ~1,5%.
+export function findPossibleDuplicates(records) {
   const groups = new Map();
   for (const record of records) {
-    const day = toDayKey(record._parsedDate || record.data);
-    const name = normalizeName(record.interessado);
-    if (!day || !name) continue;
-    const key = `${name}|${normalizeName(record.tipo_documento)}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({ record, day });
-  }
-  const duplicates = new Set();
-  for (const items of groups.values()) {
-    items.sort((a, b) => a.day.localeCompare(b.day));
-    for (let i = 1; i < items.length; i += 1) {
-      if (diffDays(items[i - 1].day, items[i].day) <= windowDays) {
-        duplicates.add(items[i - 1].record);
-        duplicates.add(items[i].record);
-      }
+    for (const [field, value] of [['processo', record.numero_processo], ['eprotocolo', record.numero_eprotocolo]]) {
+      const key = numberKey(value);
+      if (!key) continue;
+      const id = `${field}|${key}`;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(record);
     }
   }
+  const duplicates = new Set();
+  for (const group of groups.values()) if (group.length > 1) group.forEach((record) => duplicates.add(record));
   return duplicates;
 }

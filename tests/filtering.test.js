@@ -47,11 +47,13 @@ test('agrupa em semanas quando o período passa de 62 dias', () => {
   assert.deepEqual(series.current.slice(0, 2), [1, 1]);
 });
 
-test('aponta possíveis duplicidades só dentro da janela', () => {
-  const a = day('2026-08-03', { interessado: 'Ana Souza', tipo_documento: 'Ofício' });
-  const b = day('2026-08-07', { interessado: 'ana souza ', tipo_documento: 'Ofício' });
-  const c = day('2026-08-30', { interessado: 'Ana Souza', tipo_documento: 'Ofício' });
-  const d = day('2026-08-04', { interessado: 'Ana Souza', tipo_documento: 'Requerimento' });
-  const result = findPossibleDuplicates([a, b, c, d]);
-  assert.deepEqual([...result], [a, b]);
+test('aponta possíveis duplicidades pelo mesmo nº de processo ou de e-protocolo', () => {
+  const a = day('2026-08-03', { numero_processo: '00090-00012345/2026-11' });
+  const b = day('2026-09-07', { numero_processo: ' 00090-00012345/2026-11' });
+  const c = day('2026-08-03', { numero_processo: '00090-00099999/2026-11', numero_eprotocolo: '4821' });
+  const d = day('2026-08-04', { numero_eprotocolo: '4821' });
+  const e = day('2026-08-04', { numero_processo: '---', numero_eprotocolo: 'S/N' });
+  const f = day('2026-08-05', { numero_processo: '---', numero_eprotocolo: 'S/N' });
+  const result = findPossibleDuplicates([a, b, c, d, e, f]);
+  assert.deepEqual(new Set(result), new Set([a, b, c, d]));
 });

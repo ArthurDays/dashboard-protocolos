@@ -19,9 +19,19 @@ Ela possui abas mensais e é lida pelo `google-apps-script/Code.gs`, que retorna
 um payload consolidado com `_aba` e `Mes_Origem`. Não copie registros da
 planilha para o repositório.
 
+O script reconhece cada coluna pelo começo do cabeçalho (`DATA`, `PROTOCOLIZAÇÃO…`,
+`NÚMERO DO E-PROTOCOLO`, `TIPO DE DOCUMENTO`, `INTERESSADO`, `ASSUNTO`,
+`NÚMERO DE PROCESSO`, `UNIDADE…`) e devolve sempre os mesmos nomes; `OBSERVAÇÃO`
+não sai. Se o cabeçalho da coluna A estiver vazio ou errado, ela é tratada como
+`DATA`. Linhas só com a data, ou com `---` nos outros campos, são ignoradas.
+
+Para testar o painel com uma cópia da planilha sem publicar nada, gere
+`dados-locais/caderno.json` (pasta fora do Git) no formato do Apps Script e crie
+`.env.development.local` com `VITE_SHEETS_URL=/dados-locais/caderno.json`.
+
 Antes de publicar uma nova versão do Apps Script:
 
-1. confirme que as abas possuem os mesmos cabeçalhos;
+1. rode `npm test` (`tests/appsScript.test.js` executa o `Code.gs`);
 2. confirme que `Mes_Origem` corresponde exatamente ao nome da aba em maiúsculas;
 3. execute um GET de homologação e valide `headers`, `rows`, `timestamp` e
    `totalRows`;

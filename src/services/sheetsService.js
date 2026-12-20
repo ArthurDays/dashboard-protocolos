@@ -58,27 +58,31 @@ const REQUIRED_COLUMNS = {
  * Converte string de data (DD/MM/AAAA ou Date string do JS) em Date object.
  * Retorna null se a data for inválida.
  */
+// Data digitada errada (ex.: célula com 6686440, que vira o ano 20206) é tratada como inválida.
+const isPlausible = (date) => date.getFullYear() >= 2000 && date.getFullYear() <= new Date().getFullYear() + 1;
+
 export function parseDate(value) {
   if (!value) return null;
 
   // Se já for Date object
-  if (value instanceof Date && !isNaN(value.getTime())) return value;
+  if (value instanceof Date && !isNaN(value.getTime())) return isPlausible(value) ? value : null;
 
   const str = String(value).trim();
   if (!str) return null;
 
-  // Formato DD/MM/AAAA
-  const ddmmPattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/;
+  // Formato DD/MM/AAAA (o ano tem exatamente 4 dígitos)
+  const ddmmPattern = /^(\d{1,2})\/(\d{1,2})\/(\d+)(?!\d)/;
   const match = str.match(ddmmPattern);
   if (match) {
     const [, d, m, y] = match.map(Number);
     const date = new Date(y, m - 1, d);
-    if (!isNaN(date.getTime()) && date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d) return date;
+    const valid = date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+    return valid && isPlausible(date) ? date : null;
   }
 
   // Tenta parse nativo do JS (ex: "Mon Jan 05 2026 05:00:00 GMT-0300")
   const nativeParsed = new Date(str);
-  if (!isNaN(nativeParsed.getTime())) return nativeParsed;
+  if (!isNaN(nativeParsed.getTime()) && isPlausible(nativeParsed)) return nativeParsed;
 
   return null;
 }
@@ -135,16 +139,21 @@ function normalizeTipoDocumento(tipoStr) {
   const lower = clean.toLowerCase();
 
   if (lower.includes('ofício') || lower.includes('oficio')) return 'Ofício';
-  if (lower.includes('ficha de cadastro')) return 'Ficha de Cadastro';
+  if (/fichas? de cadastro/.test(lower)) return 'Ficha de Cadastro';
   if (lower.includes('abaixo-assinado') || lower.includes('abaixo assinado')) return 'Abaixo-assinado';
   if (lower.includes('requerimento')) return 'Requerimento';
   if (lower.includes('memorando')) return 'Memorando';
   if (lower.includes('certidão') || lower.includes('certidao')) return 'Certidão';
-  if (lower.includes('comunicação interna') || lower.includes('comunicacao interna') || lower.includes('ci')) return 'Comunicação Interna';
+  // "ci" como palavra: antes, "Solicitação" e "Decisão" caíam aqui.
+  if (lower.includes('comunicação interna') || lower.includes('comunicacao interna') || /\bci\b/.test(lower)) return 'Comunicação Interna';
   if (lower.includes('declaração') || lower.includes('declaracao')) return 'Declaração';
 
-  // Se não bater com padrão, pega as duas primeiras palavras
-  return clean.split(/\s+/).slice(0, 2).join(' ');
+  // Se não bater com padrão: o nome antes do número ("Carta nº 12" -> "Carta"), em até duas palavras,
+  // três quando a segunda é "de" ("Nota de auditoria"), com a primeira letra maiúscula.
+  const parts = clean.split(/\s+(?=n[º°o.]|s\/n|\d)/i)[0].split(/\s+/);
+  const size = /^d[aeo]s?$/i.test(parts[1] || '') ? 3 : 2;
+  const words = parts.slice(0, size).join(' ').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
@@ -153,12 +162,15 @@ function normalizeTipoDocumento(tipoStr) {
 function normalizeCanal(canalStr) {
   if (!canalStr) return 'Não informado';
   const clean = String(canalStr).trim();
-  const lower = clean.toLowerCase();
+  // Sem acento e sem espaço: "E- PROTOCOLO", "FÍSICO" e "FISICO" caem no mesmo canal.
+  const key = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '').toLowerCase();
 
-  if (lower.includes('e-mail') || lower.includes('email')) return 'E-mail';
-  if (lower.includes('balcão') || lower.includes('balcao')) return 'Balcão';
-  if (lower.includes('e-protocolo') || lower.includes('eprotocolo')) return 'E-protocolo';
-  if (lower.includes('físico') || lower.includes('fisico')) return 'Físico';
+  if (key.includes('e-mail') || key.includes('email')) return 'E-mail';
+  if (key.includes('balcao')) return 'Balcão';
+  if (key.includes('e-protocolo') || key.includes('eprotocolo')) return 'E-protocolo';
+  if (key.includes('barramento')) return 'Barramento';
+  if (key === 'sei') return 'SEI';
+  if (key.includes('fisico') || key === 'fisio') return 'Físico';
 
   return clean;
 }
@@ -167,9 +179,10 @@ function normalizeCanal(canalStr) {
  * Normaliza a unidade de destino
  */
 function normalizeUnidade(unidadeStr) {
-  if (!unidadeStr) return 'Outros';
-  const clean = String(unidadeStr).trim().toUpperCase();
-  return clean || 'Outros';
+  if (!unidadeStr) return 'Não informado';
+  // "ASSAD/SUOP", "ASSAD / SUOP" e quebras de linha viram o mesmo texto.
+  const clean = String(unidadeStr).replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim().toUpperCase();
+  return clean || 'Não informado';
 }
 
 const MONTH_NAMES_PT_BR = [

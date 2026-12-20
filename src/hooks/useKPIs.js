@@ -3,7 +3,7 @@ import { useDashboard } from './useDashboard';
 import { aggregateObjectTopN } from '../utils/chartData';
 import { compareMonthOrigin, countBusinessDays, filterProtocols, previousPeriod, toDayKey } from '../utils/filtering';
 
-const DIGITAL = ['E-mail', 'E-protocolo'];
+const DIGITAL = ['E-mail', 'E-protocolo', 'Barramento', 'SEI'];
 const FISICO = ['Balcão', 'Físico'];
 const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

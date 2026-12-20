@@ -5,3 +5,6 @@ dist/
 !.env.example
 *.log
 coverage/
+
+# Dados reais da planilha, só para teste local: nunca vão para o GitHub.
+dados-locais/
