@@ -43,6 +43,9 @@ O painel que a equipe abre pelo link é servido pelo próprio Apps Script
 (`Index.html`). Lá os dados vêm por `google.script.run.getDashboardData()`, sem
 URL. O `Código.gs` publicado é maior que `google-apps-script/Code.gs` (tem login
 e o relatório do `doPost`): não cole o arquivo do repositório por cima.
+O `doGet` publicado define o ícone da aba com `setFaviconUrl`, apontando para
+`public/favicon.png` num commit fixo deste repositório (o HtmlService ignora o
+`<link rel="icon">` do HTML).
 
 1. `npm run build:gas` gera `dist-gas/index.html` (só código, nenhum dado da planilha);
 2. no editor do Apps Script, substitua todo o `Index.html` por esse arquivo e salve;

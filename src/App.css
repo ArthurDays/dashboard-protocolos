@@ -601,12 +601,12 @@
 .triage-center-header { display: flex; justify-content: space-between; gap: var(--space-4); align-items: flex-start; }
 .triage-center-header h2 { margin: var(--space-1) 0; }
 .triage-center-header p { margin: 0; color: var(--color-text-muted); }
-.triage-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-top: var(--space-5); }
+.triage-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
 .triage-metrics div { display: flex; flex-direction: column; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-secondary); }
 .triage-metrics strong { font-size: var(--text-2xl); color: var(--color-primary); }
 .triage-metrics span, .triage-queue-row span { color: var(--color-text-muted); font-size: var(--text-xs); }
 .triage-queue { margin-top: var(--space-5); }
-.triage-queue-row { display: grid; grid-template-columns: 1fr auto 7rem; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+.triage-queue-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 7rem; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
 .triage-queue-row div { display: flex; flex-direction: column; }
 
 /* ============================================
@@ -688,7 +688,7 @@
 
 @media (max-width: 1200px) {
   .charts-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kpi-row {
