@@ -8,13 +8,14 @@
  * - Parse de datas (DD/MM/AAAA e Date string)
  */
 
-import { MOCK_RESPONSE } from './mockData';
-import { validateProtocolPayload } from './protocolContract';
+import { MOCK_RESPONSE } from './mockData.js';
+import { validateProtocolPayload } from './protocolContract.js';
 
 // ---------- Configuration ----------
 
-const SHEETS_URL = import.meta.env.VITE_SHEETS_URL || '';
-const API_URL = import.meta.env.VITE_PROTOCOLS_API_URL || '';
+// `?.`: fora do Vite (testes no Node) não há import.meta.env.
+const SHEETS_URL = import.meta.env?.VITE_SHEETS_URL || '';
+const API_URL = import.meta.env?.VITE_PROTOCOLS_API_URL || '';
 const DATA_URL = API_URL || SHEETS_URL;
 // Publicado no Apps Script (HtmlService), o painel lê a planilha por google.script.run, sem URL.
 const gasRun = () => globalThis.google?.script?.run;
@@ -260,6 +261,8 @@ function processRows(rows) {
 
     const rawCanal = row[canalCol] || '';
     const rawTipo = row[tipoCol] || '';
+    // Às vezes o nº do e-protocolo foi digitado na coluna do tipo: vai para o campo certo.
+    const tipoIsNumber = /^[\d\s./-]+$/.test(String(rawTipo).trim());
     const rawUnidade = row[unidadeCol] || '';
 
     const origin = normalizeOrigin(row, parsedDate);
@@ -268,8 +271,8 @@ function processRows(rows) {
       _parsedDate: parsedDate,
       canal_entrada: normalizeCanal(rawCanal),
       canal_raw: rawCanal,
-      numero_eprotocolo: row[eprotocoloCol] || '',
-      tipo_documento: normalizeTipoDocumento(rawTipo),
+      numero_eprotocolo: row[eprotocoloCol] || (tipoIsNumber ? String(rawTipo).trim() : ''),
+      tipo_documento: tipoIsNumber ? 'Não especificado' : normalizeTipoDocumento(rawTipo),
       tipo_raw: rawTipo,
       interessado: row[interessadoCol] || 'Não informado',
       assunto: row[assuntoCol] || '',
