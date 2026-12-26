@@ -79,7 +79,7 @@ semana e as possíveis duplicidades, e leva os filtros ao endereço da página.
 - `VolumeChart`: entradas por dia ou semana, com o período anterior em cinza;
 - `BreakdownCharts`: rankings de canal, tipo e unidade; clicar numa barra filtra o painel;
 - `Modal`: `<dialog>` nativo dos detalhes (Esc, foco preso e devolvido);
-- `RecentTable`: busca, possíveis duplicidades (mesmo nº de processo ou de e-protocolo em mais de uma linha), ordenação, paginação, detalhe e CSV;
+- `RecentTable`: busca, possíveis duplicidades (mesmo nº de processo ou de e-protocolo em mais de uma linha, em qualquer mês), ordenação, paginação, detalhe e CSV;
 - `TriageCenter`: demonstração da triagem, no fim da página.
 
 ## Decisões de visualização

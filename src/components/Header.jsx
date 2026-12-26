@@ -34,7 +34,7 @@ export default function Header({ onOpenMenu }) {
               <div className="header-logo-icon"><Icon name="clipboard" size={22} /></div>
               <div>
                 <h1 className="header-title">Painel de Protocolos</h1>
-                <div className="header-subtitle">Caderno de Entrada 2026</div>
+                <div className="header-subtitle">Caderno de Entrada</div>
               </div>
             </div>
           </div>

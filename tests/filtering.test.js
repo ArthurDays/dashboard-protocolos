@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EMPTY_FILTERS, buildVolumeSeries, filterProtocols, filtersFromSearch, filtersToSearch, findPossibleDuplicates, previousPeriod,
+  EMPTY_FILTERS, buildVolumeSeries, compareMonthOrigin, effectivePeriod, filterProtocols, filtersFromSearch, filtersToSearch, findPossibleDuplicates, previousPeriod,
 } from '../src/utils/filtering.js';
 
 const day = (key, extra = {}) => ({ _parsedDate: new Date(`${key}T12:00:00`), ...extra });
@@ -26,6 +26,19 @@ test('ignora datas mal formadas no endereço', () => {
 test('período anterior tem o mesmo tamanho e termina na véspera', () => {
   assert.deepEqual(previousPeriod('2026-03-01', '2026-03-31'), { start: '2026-01-29', end: '2026-02-28' });
   assert.equal(previousPeriod('', '2026-03-31'), null);
+});
+
+test('mês em andamento conta só até hoje; mês encerrado fica inteiro', () => {
+  const december = { dateStart: '2026-12-01', dateEnd: '2026-12-31' };
+  assert.deepEqual(effectivePeriod(december, ['2026-12-01', '2026-12-22'], '2026-12-26'), { start: '2026-12-01', end: '2026-12-26' });
+  assert.deepEqual(effectivePeriod(december, ['2026-12-01'], '2027-01-10'), { start: '2026-12-01', end: '2026-12-31' });
+  // Registro com data futura continua dentro do período, para o gráfico bater com o total.
+  assert.equal(effectivePeriod(december, ['2026-12-01', '2026-12-29'], '2026-12-26').end, '2026-12-29');
+  assert.deepEqual(effectivePeriod(EMPTY_FILTERS, ['2026-08-03', '2026-08-05'], '2026-12-26'), { start: '2026-08-03', end: '2026-08-05' });
+});
+
+test('abas do ano seguinte ficam depois das abas sem ano', () => {
+  assert.deepEqual(['JANEIRO/2027', 'DEZEMBRO', 'JANEIRO'].sort(compareMonthOrigin), ['JANEIRO', 'DEZEMBRO', 'JANEIRO/2027']);
 });
 
 test('conta volume por dia e alinha o período anterior', () => {

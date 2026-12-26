@@ -86,6 +86,13 @@ const utcToKey = (time) => new Date(time).toISOString().slice(0, 10);
 export const addDays = (key, days) => utcToKey(keyToUtc(key) + days * DAY_MS);
 export const diffDays = (fromKey, toKey) => Math.round((keyToUtc(toKey) - keyToUtc(fromKey)) / DAY_MS);
 
+// Período usado nos cálculos: fim no futuro (mês em andamento) para em hoje, para não contar dias que ainda não chegaram.
+export function effectivePeriod({ dateStart, dateEnd }, dayKeys, todayKey) {
+  const last = dayKeys.at(-1) || '';
+  const end = dateEnd > todayKey ? (last > todayKey ? last : todayKey) : dateEnd;
+  return { start: dateStart || dayKeys[0] || '', end: end || last };
+}
+
 // Período de mesmo tamanho logo antes do atual: base da comparação nos indicadores e no gráfico.
 export function previousPeriod(startKey, endKey) {
   if (!startKey || !endKey || startKey > endKey) return null;
@@ -120,7 +127,6 @@ export function buildVolumeSeries(current, previous, startKey, endKey) {
 // Só conta número de verdade (3+ dígitos): "---", "S/N" e vazio não juntam linhas.
 const numberKey = (value) => { const key = String(value || '').replace(/\s+/g, '').toUpperCase(); return /\d{3,}/.test(key) ? key : ''; };
 
-// Mesmo interessado e mesmo tipo de documento com até `windowDays` dias de diferença.
 // Mesmo nº de processo ou de e-protocolo em mais de uma linha. Na planilha real, "mesmo interessado e tipo"
 // marcava 80% dos registros (os mesmos órgãos mandam ofícios toda semana); o número repetido marca ~1,5%.
 export function findPossibleDuplicates(records) {

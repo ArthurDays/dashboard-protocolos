@@ -52,7 +52,7 @@ function SidebarContent({ active, onNavigate }) {
         <div className="header-logo-icon"><Icon name="clipboard" size={22} /></div>
         <div>
           <div className="sidebar-title">Protocolos</div>
-          <div className="header-subtitle">Caderno de Entrada 2026</div>
+          <div className="header-subtitle">Caderno de Entrada</div>
         </div>
       </div>
       <nav className="sidebar-nav" aria-label="Seções do painel">

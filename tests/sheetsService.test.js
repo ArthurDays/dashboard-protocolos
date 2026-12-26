@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { monthRange } from '../src/utils/filtering.js';
 
 const ROW = { DATA: '05/11/2026', 'MEIO DE PROTOCOLIZAÇÃO': 'E-PROTOCOLO', 'TIPO DE DOCUMENTO': 'Ofício nº 1', INTERESSADO: 'Fulano', UNIDADE: 'UNIDADE A', 'Nº E-PROTOCOLO': '', 'Nº PROCESSO': '' };
 
@@ -20,4 +21,15 @@ test('reads through google.script.run and moves an e-protocolo number typed in t
   assert.equal(a.tipo_documento, 'Ofício');
   assert.equal(b.tipo_documento, 'Não especificado');
   assert.equal(b.numero_eprotocolo, '12345678/2026');
+});
+
+test('cache mantém as datas utilizáveis e avisa o dia da última leitura', async () => {
+  await loadWith([ROW, { ...ROW, DATA: '20/11/2026', Mes_Origem: 'NOVEMBRO' }]);
+  globalThis.google.script.run = { withSuccessHandler: () => ({ withFailureHandler: (fail) => ({ getDashboardData: () => fail(new Error('fora do ar')) }) }) };
+  const { fetchSheetData } = await import('../src/services/sheetsService.js');
+  const { records, source, error } = await fetchSheetData();
+  assert.equal(source, 'cache');
+  assert.deepEqual(monthRange('NOVEMBRO', records), { dateStart: '2026-11-01', dateEnd: '2026-11-30' });
+  assert.ok(records[0]._parsedDate - records[1]._parsedDate > 0);
+  assert.match(error.message, /\d{2}\/\d{2}\/\d{4}/);
 });

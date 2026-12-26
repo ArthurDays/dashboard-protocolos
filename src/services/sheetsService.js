@@ -131,7 +131,10 @@ function loadFromCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const cached = JSON.parse(raw);
+    // O JSON guarda a data como texto; filtros e ordenação precisam de Date.
+    cached.data.records = cached.data.records.map((record) => ({ ...record, _parsedDate: new Date(record._parsedDate) }));
+    return cached;
   } catch (e) {
     console.warn('[Cache] Falha ao ler do LocalStorage:', e);
     return null;
@@ -389,7 +392,7 @@ export async function fetchSheetData() {
         source: 'cache',
         error: {
           type: 'network',
-          message: `Falha de conexão. Exibindo dados desatualizados da última leitura às ${new Date(cached.cachedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`,
+          message: `Falha de conexão. Exibindo dados desatualizados da última leitura, em ${new Date(cached.cachedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`,
         },
       };
     }

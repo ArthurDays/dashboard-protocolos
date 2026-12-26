@@ -55,7 +55,7 @@ flowchart TD
   K --> L[Fonte: Planilha Caderno de Entrada]
   F --> M[Fonte: Dados de exemplo]
   H --> N{Há cache?}
-  N -- sim --> O[Fonte: Cópia salva da última leitura, com aviso da hora]
+  N -- sim --> O[Fonte: Cópia salva da última leitura, com aviso da data e hora]
   N -- não --> P[Tela de erro]
 ```
 
