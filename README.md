@@ -21,9 +21,30 @@ flowchart LR
   F --> G[Não aplicada automaticamente]
 ```
 
+## Como o painel está em uso hoje
+
+A equipe abre o painel por um link do Google Apps Script, com a conta Google. O
+Apps Script serve o build deste repositório (`npm run build:gas`) e lê a planilha
+"Caderno de Entrada", uma aba por mês. Os protocolos não passam pelo GitHub nem
+por outro servidor.
+
+```mermaid
+flowchart LR
+  P[(Planilha<br/>uma aba por mês)] --> G[Apps Script<br/>getDashboardData]
+  G -->|google.script.run| N[Painel no navegador<br/>de quem tem acesso]
+  R[Este repositório<br/>só código] -->|npm run build:gas| I[Index.html do Apps Script]
+  I --> N
+```
+
+Os fluxos completos estão em [docs/flows.md](docs/flows.md).
+
 ## Capacidades
 
-- dashboard responsivo com KPIs, filtros, gráficos, busca e exportação CSV;
+- painel com barra lateral, indicadores comparados ao período anterior, entradas por dia ou semana e filtros por mês, período, canal, tipo e unidade (o filtro vai junto no link);
+- rankings de canal, tipo e unidade; clicar numa barra filtra o painel;
+- tabela com busca, possíveis duplicidades pelo nº de processo ou de e-protocolo, detalhe e exportação CSV;
+- leitura de abas com cabeçalhos diferentes, sem contar linhas reservadas só com a data;
+
 - central de triagem com fila, prioridades, confiança média e alertas;
 - recomendação estruturada de prioridade e unidade;
 - justificativas, confiança e guardrails visíveis;
@@ -70,7 +91,7 @@ Prisma / PostgreSQL
 | Dados | PostgreSQL, Prisma |
 | Qualidade | Node Test Runner, Vitest, Oxlint, GitHub Actions |
 | Operação | Docker Compose, Nginx, Pino |
-| Integração legada | Google Apps Script / Sheets |
+| Fonte atual | Google Sheets lido pelo Apps Script, que também serve o painel |
 
 ## Início rápido — demonstração frontend
 
@@ -80,6 +101,24 @@ npm run dev
 ```
 
 Acesse `http://127.0.0.1:5173`. Sem configuração externa, o sistema usa dados simulados.
+
+### Testar com uma cópia da planilha
+
+Coloque a cópia em `dados-locais/caderno.json` (no formato do Apps Script) e crie
+`.env.development.local` com `VITE_SHEETS_URL=/dados-locais/caderno.json`. Os dois
+estão no `.gitignore`: nunca faça commit de dados reais.
+
+## Publicar no Apps Script
+
+```bash
+npm test
+npm run build:gas   # gera dist-gas/index.html, só código
+```
+
+Substitua o `Index.html` do projeto do Apps Script por esse arquivo, confira em
+**Implantar → Testar implantações** e publique uma **Nova versão** da implantação
+ativa. O passo a passo e como voltar à versão anterior estão em
+[docs/operations.md](docs/operations.md#painel-publicado-no-apps-script).
 
 ## Stack completa com Docker
 
@@ -99,6 +138,7 @@ As credenciais do `docker-compose.yml` são apenas defaults locais. Substitua-as
 npm test
 npm run lint
 npm run build
+npm run build:gas
 
 cd backend
 npm test
@@ -123,17 +163,18 @@ backend/                 API, domínio, Prisma e testes Vitest
 src/components/          dashboard e experiência agentic
 src/services/            contratos, fontes e provider simulado
 tests/                   testes do frontend e regras puras
-google-apps-script/      adaptador transitório do Sheets
+google-apps-script/      versão de referência do script (a publicada tem login e relatório diário)
 docs/                    documentação técnica reconstruível
 specs/                   especificações e evidências Specsfy
 .github/workflows/       CI do frontend e backend
+dados-locais/, dist-gas/ só na máquina (no .gitignore)
 ```
 
 ## Documentação
 
 - [Portal técnico](docs/README.md)
 - [Arquitetura](docs/architecture.md)
-- [Fluxos](docs/flows.md)
+- [Fluxos e diagramas](docs/flows.md)
 - [Banco de dados](docs/database.md)
 - [Testes](docs/testing.md)
 - [Operações](docs/operations.md)
@@ -154,4 +195,4 @@ specs/                   especificações e evidências Specsfy
 
 ## Privacidade e segurança
 
-Protocolos podem conter dados pessoais. Não use dados reais na demonstração, não publique arquivos `.env` e não exponha chaves privadas em variáveis `VITE_*`. Antes de uso institucional, implemente autenticação, autorização, mascaramento, retenção e auditoria compatíveis com o ambiente.
+Protocolos podem conter dados pessoais. Os dados reais ficam na planilha e só chegam ao painel pelo Apps Script, para quem tem acesso; este repositório é público e guarda só código. Não use dados reais na demonstração nem em commits, não publique arquivos `.env` e não exponha chaves privadas em variáveis `VITE_*`. Antes de uso institucional, implemente autenticação, autorização, mascaramento, retenção e auditoria compatíveis com o ambiente.

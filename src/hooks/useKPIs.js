@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useDashboard } from './useDashboard';
 import { aggregateObjectTopN } from '../utils/chartData';
-import { compareMonthOrigin, countBusinessDays, filterProtocols, previousPeriod, toDayKey } from '../utils/filtering';
+import { compareMonthOrigin, countBusinessDays, effectivePeriod, filterProtocols, previousPeriod, toDayKey } from '../utils/filtering';
 
 const DIGITAL = ['E-mail', 'E-protocolo', 'Barramento', 'SEI'];
 const FISICO = ['Balcão', 'Físico'];
@@ -21,7 +21,7 @@ export function useKPIs() {
   return useMemo(() => {
     const total = protocolosFiltrados.length;
     const dayKeys = protocolosFiltrados.map((record) => toDayKey(record._parsedDate || record.data)).filter(Boolean).sort();
-    const periodo = { start: filters.dateStart || dayKeys[0] || '', end: filters.dateEnd || dayKeys.at(-1) || '' };
+    const periodo = effectivePeriod(filters, dayKeys, toDayKey(new Date()));
     const businessDays = countBusinessDays(periodo.start, periodo.end);
     const anterior = previousPeriod(periodo.start, periodo.end);
     // Mesmos filtros de canal, tipo e unidade, no período de mesmo tamanho logo antes.

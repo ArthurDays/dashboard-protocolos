@@ -8,15 +8,30 @@
  * - Parse de datas (DD/MM/AAAA e Date string)
  */
 
-import { MOCK_RESPONSE } from './mockData';
-import { validateProtocolPayload } from './protocolContract';
+import { MOCK_RESPONSE } from './mockData.js';
+import { validateProtocolPayload } from './protocolContract.js';
 
 // ---------- Configuration ----------
 
-const SHEETS_URL = import.meta.env.VITE_SHEETS_URL || '';
-const API_URL = import.meta.env.VITE_PROTOCOLS_API_URL || '';
+// `?.`: fora do Vite (testes no Node) não há import.meta.env.
+const SHEETS_URL = import.meta.env?.VITE_SHEETS_URL || '';
+const API_URL = import.meta.env?.VITE_PROTOCOLS_API_URL || '';
 const DATA_URL = API_URL || SHEETS_URL;
-const USE_MOCK = !DATA_URL;
+// Publicado no Apps Script (HtmlService), o painel lê a planilha por google.script.run, sem URL.
+const gasRun = () => globalThis.google?.script?.run;
+
+function loadPayload() {
+  const run = gasRun();
+  if (run) {
+    return new Promise((resolve, reject) => {
+      run.withSuccessHandler(resolve).withFailureHandler(reject).getDashboardData();
+    });
+  }
+  return fetch(DATA_URL).then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    return response.json();
+  });
+}
 const CACHE_KEY = 'dashboard_protocolos_cache';
 
 /**
@@ -116,7 +131,10 @@ function loadFromCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const cached = JSON.parse(raw);
+    // O JSON guarda a data como texto; filtros e ordenação precisam de Date.
+    cached.data.records = cached.data.records.map((record) => ({ ...record, _parsedDate: new Date(record._parsedDate) }));
+    return cached;
   } catch (e) {
     console.warn('[Cache] Falha ao ler do LocalStorage:', e);
     return null;
@@ -246,6 +264,8 @@ function processRows(rows) {
 
     const rawCanal = row[canalCol] || '';
     const rawTipo = row[tipoCol] || '';
+    // Às vezes o nº do e-protocolo foi digitado na coluna do tipo: vai para o campo certo.
+    const tipoIsNumber = /^[\d\s./-]+$/.test(String(rawTipo).trim());
     const rawUnidade = row[unidadeCol] || '';
 
     const origin = normalizeOrigin(row, parsedDate);
@@ -254,8 +274,8 @@ function processRows(rows) {
       _parsedDate: parsedDate,
       canal_entrada: normalizeCanal(rawCanal),
       canal_raw: rawCanal,
-      numero_eprotocolo: row[eprotocoloCol] || '',
-      tipo_documento: normalizeTipoDocumento(rawTipo),
+      numero_eprotocolo: row[eprotocoloCol] || (tipoIsNumber ? String(rawTipo).trim() : ''),
+      tipo_documento: tipoIsNumber ? 'Não especificado' : normalizeTipoDocumento(rawTipo),
       tipo_raw: rawTipo,
       interessado: row[interessadoCol] || 'Não informado',
       assunto: row[assuntoCol] || '',
@@ -317,7 +337,7 @@ export async function buscarDadosPlanilha() {
  * Busca os dados da planilha (ou mock).
  */
 export async function fetchSheetData() {
-  if (USE_MOCK) {
+  if (!DATA_URL && !gasRun()) {
     const { rows, timestamp } = MOCK_RESPONSE;
     const records = processRows(rows.map((row, index) => ({
       ...row,
@@ -328,12 +348,8 @@ export async function fetchSheetData() {
   }
 
   try {
-    const response = await fetch(DATA_URL);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const json = await response.json();
+    const json = await loadPayload();
+    if (json?.error) throw new Error(json.message || 'A planilha devolveu um erro.');
     const rows = validateProtocolPayload(json);
     const { timestamp } = json;
 
@@ -376,7 +392,7 @@ export async function fetchSheetData() {
         source: 'cache',
         error: {
           type: 'network',
-          message: `Falha de conexão. Exibindo dados desatualizados da última leitura às ${new Date(cached.cachedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`,
+          message: `Falha de conexão. Exibindo dados desatualizados da última leitura, em ${new Date(cached.cachedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.`,
         },
       };
     }

@@ -9,6 +9,35 @@ O backend próprio fica em `backend/` e expõe a mesma ideia de registro
 normalizado via Fastify. O PostgreSQL é a fonte operacional alvo; o Apps Script
 permanece como fonte de transição para importação.
 
+## Visão geral
+
+```mermaid
+flowchart LR
+  subgraph Google[Conta Google da equipe]
+    P[(Planilha<br/>Caderno de Entrada<br/>uma aba por mês)]
+    subgraph GAS[Apps Script]
+      G1[doGet: confere a sessão e serve o Index.html]
+      G2[getDashboardData: lê e padroniza as abas]
+      G3[doPost: relatório diário com token]
+    end
+  end
+  subgraph Browser[Navegador]
+    S[sheetsService] --> C[DashboardContext]
+    C --> H[useKPIs e utils/filtering]
+    H --> UI[Componentes: Sidebar, FilterBar, KPICards, gráficos, RecentTable]
+    S <--> LS[(localStorage)]
+  end
+  P --> G2
+  G1 -->|HtmlService| Browser
+  S -->|google.script.run| G2
+  G3 --> G2
+  B[backend/ Fastify + PostgreSQL<br/>alvo futuro, não usado hoje] -.-> S
+```
+
+Em produção o painel é servido pelo próprio Apps Script ([fluxos](flows.md)).
+No desenvolvimento local, o Vite serve o mesmo código, com mock, `VITE_SHEETS_URL`
+ou uma cópia em `dados-locais/`.
+
 ## Camadas
 
 ### Fonte
@@ -50,7 +79,7 @@ semana e as possíveis duplicidades, e leva os filtros ao endereço da página.
 - `VolumeChart`: entradas por dia ou semana, com o período anterior em cinza;
 - `BreakdownCharts`: rankings de canal, tipo e unidade; clicar numa barra filtra o painel;
 - `Modal`: `<dialog>` nativo dos detalhes (Esc, foco preso e devolvido);
-- `RecentTable`: busca, possíveis duplicidades (mesmo nº de processo ou de e-protocolo em mais de uma linha), ordenação, paginação, detalhe e CSV;
+- `RecentTable`: busca, possíveis duplicidades (mesmo nº de processo ou de e-protocolo em mais de uma linha, em qualquer mês), ordenação, paginação, detalhe e CSV;
 - `TriageCenter`: demonstração da triagem, no fim da página.
 
 ## Decisões de visualização

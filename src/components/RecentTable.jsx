@@ -8,14 +8,16 @@ import ProtocolDetailModal from './ProtocolDetailModal';
 const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
 export default function RecentTable() {
-  const { protocolosFiltrados } = useDashboard();
+  const { protocolosFiltrados, todosProtocolos } = useDashboard();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sort, setSort] = useState('recent');
   const [selectedProtocol, setSelectedProtocol] = useState(null);
   const [onlyDuplicates, setOnlyDuplicates] = useState(false);
-  const duplicates = useMemo(() => findPossibleDuplicates(protocolosFiltrados), [protocolosFiltrados]);
+  // Procura em todos os registros: o par pode estar em outro mês, fora do filtro atual.
+  const duplicates = useMemo(() => findPossibleDuplicates(todosProtocolos), [todosProtocolos]);
+  const duplicateCount = useMemo(() => protocolosFiltrados.filter((record) => duplicates.has(record)).length, [protocolosFiltrados, duplicates]);
 
   const searched = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
@@ -53,7 +55,7 @@ export default function RecentTable() {
       <div className="table-header table-header-stack">
         <h2 className="table-title"><Icon name="list" />Protocolos <span className="table-count">{searched.length} encontrados</span></h2>
         <div className="table-controls">
-          <label className="checkbox-control"><input type="checkbox" checked={onlyDuplicates} onChange={(e) => { setOnlyDuplicates(e.target.checked); setPage(1); }} />Possíveis duplicidades ({duplicates.size})</label>
+          <label className="checkbox-control"><input type="checkbox" checked={onlyDuplicates} onChange={(e) => { setOnlyDuplicates(e.target.checked); setPage(1); }} />Possíveis duplicidades ({duplicateCount})</label>
           <label className="table-search"><Icon name="search" size={16} /><input className="form-input" type="search" value={query} onChange={(e) => updateQuery(e.target.value)} placeholder="Buscar protocolo, interessado…" autoComplete="off" name="busca" aria-label="Buscar protocolos" /></label>
           <button className="btn btn-ghost" type="button" onClick={exportCsv} disabled={!searched.length}>Exportar CSV</button>
           <select className="form-select" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Ordenar protocolos"><option value="recent">Mais recentes</option><option value="oldest">Mais antigos</option></select>
@@ -62,7 +64,7 @@ export default function RecentTable() {
 
       {visibleRecords.length > 0 ? <div className="table-scroll"><table className="recent-table"><thead><tr><th>Data</th><th>Interessado</th><th>Tipo de Documento</th><th>Canal</th><th>Unidade</th><th>Ação</th></tr></thead><tbody>
         {visibleRecords.map((record, index) => <tr key={`${record.data}-${record.interessado}-${record.numero_processo}-${index}`}>
-          <td>{record.data}</td><td className="table-primary-cell">{record.interessado}{duplicates.has(record) && <span className="badge badge-accent badge-inline" title="Mesmo interessado e mesmo tipo em até 7 dias">possível duplicidade</span>}</td><td>{record.tipo_documento}</td><td><span className="badge badge-secondary">{record.canal_entrada}</span></td><td><span className="badge badge-primary">{record.unidade}</span></td><td><button className="btn btn-ghost btn-small" type="button" onClick={() => setSelectedProtocol(record)}>Ver detalhes</button></td>
+          <td>{record.data}</td><td className="table-primary-cell">{record.interessado}{duplicates.has(record) && <span className="badge badge-accent badge-inline" title="Mesmo nº de processo ou de e-protocolo em outro registro, inclusive de outro mês">possível duplicidade</span>}</td><td>{record.tipo_documento}</td><td><span className="badge badge-secondary">{record.canal_entrada}</span></td><td><span className="badge badge-primary">{record.unidade}</span></td><td><button className="btn btn-ghost btn-small" type="button" onClick={() => setSelectedProtocol(record)}>Ver detalhes</button></td>
         </tr>)}
       </tbody></table></div> : <div className="table-empty">Nenhum registro com os filtros atuais. Limpe a busca ou os filtros para ver mais.</div>}
 
